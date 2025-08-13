@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Home Repair Mobile</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #4CAF50;
+      --primary-dark: #45a049;
+      --secondary: #2196F3;
+      --danger: #f44336;
+      --warning: #ff9800;
+      --success: #4CAF50;
+      --bg: #f4f7f9;
+      --card: white;
+      --text: #333;
+      --border: #e0e0e0;
+      --shadow: rgba(0,0,0,0.1);
+    }
+   
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+   
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 70px;
+      overflow-x: hidden;
+    }
+   
+    .app-header {
+      background-color: var(--primary);
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 5px var(--shadow);
+    }
+   
+    .container {
+      padding: 15px;
+      max-width: 100%;
+    }
+   
+    .fab {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      font-size: 24px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.16);
+      cursor: pointer;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+   
+    .fab:active {
+      transform: scale(0.95);
+    }
+   
+    .task-card {
+      background-color: var(--card);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 5px var(--shadow);
+      transition: transform 0.2s;
+    }
+   
+    .task-card:active {
+      transform: scale(0.98);
+    }
+   
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+   
+    .task-title {
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+   
+    .priority-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: white;
+    }
+   
+    .priority-high { background-color: var(--danger); }
+    .priority-medium { background-color: var(--warning); }
+    .priority-low { background-color: var(--success); }
+   
+    .task-details {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+   
+    .task-detail {
+      display: flex;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+   
+    .task-detail i {
+      margin-right: 8px;
+      width: 20px;
+      color: var(--primary);
+    }
+   
+    .task-status {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+   
+    .status-open { background-color: #ffebee; color: var(--danger); }
+    .status-progress { background-color: #e3f2fd; color: var(--secondary); }
+    .status-resolved { background-color: #e8f5e9; color: var(--success); }
+   
+    .filter-bar {
+      background-color: var(--card);
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      box-shadow: 0 1px 3px var(--shadow);
+    }
+   
+    .filter-btn {
+      padding: 8px 15px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background-color: white;
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+   
+    .filter-btn.active {
+      background-color: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+   
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+   
+    .modal-content {
+      background-color: var(--card);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      animation: slideUp 0.3s ease-out;
+    }
+   
+    @keyframes slideUp {
+      from { transform: translateY(50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+   
+    .modal-header {
+      padding: 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+   
+    .modal-title {
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+   
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+   
+    .modal-body {
+      padding: 15px;
+    }
+   
+    .form-group {
+      margin-bottom: 15px;
+    }
+   
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+   
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+   
+    .btn {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+   
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+   
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+   
+    .btn-block {
+      width: 100%;
+    }
+   
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: white;
+      display: flex;
+      justify-content: space-around;
+      box-shadow: 0 -2px 5px var(--shadow);
+      z-index: 100;
+    }
+   
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.8rem;
+    }
+   
+    .nav-item.active {
+      color: var(--primary);
+    }
+   
+    .nav-item i {
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+    }
+   
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #777;
+    }
+   
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      color: #ccc;
+    }
+   
+    .chatbot-container {
+      display: none;
+      position: fixed;
+      bottom: 70px;
+      right: 20px;
+      width: 90%;
+      max-width: 320px;
+      background-color: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      z-index: 90;
+      flex-direction: column;
+      max-height: 70vh;
+    }
+   
+    .chatbot-header {
+      background-color: var(--primary);
+      color: white;
+      padding: 12px;
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+   
+    .chatbot-messages {
+      padding: 15px;
+      height: 250px;
+      overflow-y: auto;
+    }
+   
+    .chatbot-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 15px;
+      border-top: 1px solid var(--border);
+    }
+   
+    .chat-option {
+      padding: 10px;
+      border-radius: 8px;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: center;
+    }
+   
+    .chat-option:active {
+      transform: scale(0.98);
+    }
+   
+    .message {
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background-color: #f1f1f1;
+    }
+   
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(0,0,0,0.1);
+      border-radius: 50%;
+      border-top-color: var(--primary);
+      animation: spin 1s ease-in-out infinite;
+    }
+   
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* New styles for task actions */
+    .task-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .task-actions button {
+      padding: 8px 15px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .clear-task-btn {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .clear-task-btn:hover {
+      background-color: var(--primary-dark);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <i class="fas fa-home"></i> Home Repair
+  </header>
+ 
+  <div class="container">
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="open">Open</button>
+      <button class="filter-btn" data-filter="progress">In Progress</button>
+      <button class="filter-btn" data-filter="resolved">Resolved</button>
+      <button class="filter-btn" data-filter="high">High Priority</button>
+    </div>
+   
+    <div id="tasksContainer">
+      <div class="empty-state">
+        <i class="fas fa-clipboard-list"></i>
+        <p>No repair tasks found. Add a new task to get started.</p>
+      </div>
+    </div>
+  </div>
+ 
+  <button class="fab" id="addTaskBtn">
+    <i class="fas fa-plus"></i>
+  </button>
+ 
+  <div class="bottom-nav">
+    <a href="#" class="nav-item active" data-page="home">
+      <i class="fas fa-home"></i>
+      <span>Home</span>
+    </a>
+    <a href="#" class="nav-item" data-page="add">
+      <i class="fas fa-plus-circle"></i>
+      <span>Add Task</span>
+    </a>
+    <a href="#" class="nav-item" data-page="chat">
+      <i class="fas fa-comments"></i>
+      <span>Assistant</span>
+    </a>
+  </div>
+ 
+  <!-- Add Task Modal -->
+  <div class="modal" id="addTaskModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Add New Repair Task</div>
+        <button class="close-btn" id="closeModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="workForm">
+          <div class="form-group">
+            <label for="dateReported">Date Reported</label>
+            <input type="date" id="dateReported" class="form-control" required>
+          </div>
+         
+          <div class="form-group">
+            <label for="building">Building</label>
+            <input type="text" id="building" class="form-control" placeholder="Building name" required>
+          </div>
+         
+          <div class="form-group">
+            <label for="floor">Floor</label>
+            <input type="text" id="floor" class="form-control" placeholder="Floor number">
+          </div>
+         
+          <div class="form-group">
+            <label for="room">Room/Area</label>
+            <input type="text" id="room" class="form-control" placeholder="Room or area">
+          </div>
+         
+          <div class="form-group">
+            <label for="problem">Problem Type</label>
+            <input type="text" id="problem" class="form-control" placeholder="Type of problem" required>
+          </div>
+         
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" class="form-control" rows="3" placeholder="Brief description"></textarea>
+          </div>
+         
+          <div class="form-group">
+            <label for="priority">Priority</label>
+            <select id="priority" class="form-control">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+         
+          <div class="form-group">
+            <label for="assignedTo">Assigned To</label>
+            <input type="text" id="assignedTo" class="form-control" placeholder="Technician name">
+          </div>
+         
+          <button type="submit" class="btn btn-primary btn-block">Add Task</button>
+        </form>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- Chatbot -->
+  <div class="chatbot-container" id="chatbotContainer">
+    <div class="chatbot-header">
+      <div>Repair Assistant</div>
+      <button class="close-btn" id="closeChatbot">&times;</button>
+    </div>
+    <div class="chatbot-messages" id="chatbotMessages">
+      <div class="message">Hello! How can I help you with your repair tasks today?</div>
+    </div>
+    <div class="chatbot-options">
+      <button class="chat-option" onclick="chatAction('today')">Today's Tasks</button>
+      <button class="chat-option" onclick="chatAction('high')">High Priority</button>
+      <button class="chat-option" onclick="chatAction('open')">Open Tasks</button>
+      <button class="chat-option" onclick="chatAction('resolved')">Resolved</button>
+    </div>
+  </div>
+ 
+  <script>
+    // API configuration
+    const API_URL = "https://sheetdb.io/api/v1/ahhvoybzoa01y";
+   
+    // DOM elements
+    const tasksContainer = document.getElementById('tasksContainer');
+    const addTaskBtn = document.getElementById('addTaskBtn');
+    const addTaskModal = document.getElementById('addTaskModal');
+    const closeModal = document.getElementById('closeModal');
+    const workForm = document.getElementById('workForm');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const navItems = document.querySelectorAll('.nav-item');
+    const chatbotContainer = document.getElementById('chatbotContainer');
+    const closeChatbot = document.getElementById('closeChatbot');
+    const chatbotMessages = document.getElementById('chatbotMessages');
+   
+    // Data storage
+    let tasksData = [];
+    let currentFilter = 'all';
+   
+    // Initialize app
+    document.addEventListener('DOMContentLoaded', () => {
+      fetchTasks();
+      setupEventListeners();
+    });
+   
+    // Setup event listeners
+    function setupEventListeners() {
+      addTaskBtn.addEventListener('click', openAddTaskModal);
+      closeModal.addEventListener('click', closeAddTaskModal);
+      workForm.addEventListener('submit', handleFormSubmit);
+     
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          renderTasks();
+        });
+      });
+     
+      navItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+          e.preventDefault();
+          navItems.forEach(i => i.classList.remove('active'));
+          item.classList.add('active');
+         
+          if (item.dataset.page === 'add') {
+            openAddTaskModal();
+          } else if (item.dataset.page === 'chat') {
+            toggleChatbot();
+          }
+        });
+      });
+     
+      closeChatbot.addEventListener('click', toggleChatbot);
+    }
+   
+    // Fetch tasks from API
+    async function fetchTasks() {
+      try {
+        const response = await fetch(API_URL);
+        tasksData = await response.json();
+        renderTasks();
+      } catch (error) {
+        console.error('Error fetching tasks:', error);
+        tasksContainer.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p>Failed to load tasks. Please check your connection.</p>
+          </div>
+        `;
+      }
+    }
+   
+    // Render tasks based on current filter
+    function renderTasks() {
+      let filteredTasks = tasksData;
+     
+      if (currentFilter === 'open') {
+        filteredTasks = tasksData.filter(task => task.Status === 'Open');
+      } else if (currentFilter === 'progress') {
+        filteredTasks = tasksData.filter(task => task.Status === 'In Progress');
+      } else if (currentFilter === 'resolved') {
+        filteredTasks = tasksData.filter(task => task.Status === 'Resolved');
+      } else if (currentFilter === 'high') {
+        filteredTasks = tasksData.filter(task => task.Priority === 'High');
+      }
+     
+      if (filteredTasks.length === 0) {
+        tasksContainer.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <p>No repair tasks found for this filter.</p>
+          </div>
+        `;
+        return;
+      }
+     
+      tasksContainer.innerHTML = '';
+     
+      filteredTasks.forEach(task => {
+        const taskCard = document.createElement('div');
+        taskCard.className = 'task-card';
+        taskCard.dataset.id = task.id;
+       
+        const priorityClass = task.Priority ? `priority-${task.Priority.toLowerCase()}` : '';
+        const statusClass = task.Status === 'Open' ? 'status-open' :
+                           task.Status === 'In Progress' ? 'status-progress' : 'status-resolved';
+       
+        taskCard.innerHTML = `
+          <div class="task-header">
+            <div class="task-title">${task['Building']} - ${task['Room/Area']}</div>
+            <div class="priority-badge ${priorityClass}">${task.Priority}</div>
+          </div>
+          <div class="task-details">
+            <div class="task-detail">
+              <i class="fas fa-exclamation-circle"></i>
+              <span>${task['Problem Type']}</span>
+            </div>
+            <div class="task-detail">
+              <i class="fas fa-calendar"></i>
+              <span>${task['Date Reported']}</span>
+            </div>
+            <div class="task-detail">
+              <i class="fas fa-user"></i>
+              <span>${task['Assigned To'] || 'Unassigned'}</span>
+            </div>
+            <div class="task-detail">
+              <i class="fas fa-info-circle"></i>
+              <span>${task['Short Description'] || 'No description'}</span>
+            </div>
+          </div>
+          <div class="task-status ${statusClass}">${task.Status}</div>
+          <div class="task-actions">
+            <button class="clear-task-btn" data-id="${task.id}">Clear Task</button>
+          </div>
+        `;
+       
+        tasksContainer.appendChild(taskCard);
+      });
+
+      // Add event listeners to the action buttons
+      document.querySelectorAll('.clear-task-btn').forEach(btn => {
+        btn.addEventListener('click', handleClearTask);
+      });
+    }
+   
+    // Open add task modal
+    function openAddTaskModal() {
+      addTaskModal.style.display = 'flex';
+      document.getElementById('dateReported').value = new Date().toISOString().split('T')[0];
+    }
+   
+    // Close add task modal
+    function closeAddTaskModal() {
+      addTaskModal.style.display = 'none';
+      workForm.reset();
+    }
+   
+    // Handle form submission
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+     
+      const formData = {
+        'Date Reported': document.getElementById('dateReported').value,
+        'Building': document.getElementById('building').value,
+        'Floor': document.getElementById('floor').value,
+        'Room/Area': document.getElementById('room').value,
+        'Problem Type': document.getElementById('problem').value,
+        'Short Description': document.getElementById('description').value,
+        'Priority': document.getElementById('priority').value,
+        'Status': 'Open',
+        'Assigned To': document.getElementById('assignedTo').value,
+        'Date Resolved': '',
+        'Notes': '',
+        'Photo Link': ''
+      };
+     
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ data: [formData] })
+        });
+       
+        if (response.ok) {
+          closeAddTaskModal();
+          fetchTasks();
+         
+          // Show success message
+          const successMsg = document.createElement('div');
+          successMsg.className = 'message';
+          successMsg.textContent = '✅ Task added successfully!';
+          successMsg.style.position = 'fixed';
+          successMsg.style.bottom = '100px';
+          successMsg.style.left = '50%';
+          successMsg.style.transform = 'translateX(-50%)';
+          successMsg.style.backgroundColor = 'var(--success)';
+          successMsg.style.color = 'white';
+          successMsg.style.padding = '10px 20px';
+          successMsg.style.borderRadius = '8px';
+          successMsg.style.zIndex = '1000';
+          document.body.appendChild(successMsg);
+         
+          setTimeout(() => {
+            successMsg.remove();
+          }, 3000);
+        } else {
+          throw new Error('Failed to add task');
+        }
+      } catch (error) {
+        console.error('Error adding task:', error);
+        alert('Failed to add task. Please try again.');
+      }
+    }
+   
+    // Toggle chatbot
+    function toggleChatbot() {
+      if (chatbotContainer.style.display === 'flex') {
+        chatbotContainer.style.display = 'none';
+      } else {
+        chatbotContainer.style.display = 'flex';
+      }
+    }
+   
+    // Chatbot actions
+    function chatAction(action) {
+      chatbotMessages.innerHTML += '<div class="message loading"></div>';
+      chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+     
+      setTimeout(() => {
+        const loadingMsg = chatbotMessages.querySelector('.loading');
+        if (loadingMsg) loadingMsg.remove();
+       
+        let response = '';
+       
+        if (action === 'today') {
+          const today = new Date().toISOString().split('T')[0];
+          const todayTasks = tasksData.filter(task => task['Date Reported'] === today);
+         
+          if (todayTasks.length > 0) {
+            response = `📅 Today's tasks (${todayTasks.length}):<br>`;
+            todayTasks.forEach(task => {
+              response += `• ${task['Building']}: ${task['Problem Type']} (${task.Status})<br>`;
+            });
+          } else {
+            response = 'No tasks reported today.';
+          }
+        } else if (action === 'high') {
+          const highTasks = tasksData.filter(task => task.Priority === 'High');
+         
+          if (highTasks.length > 0) {
+            response = `🔴 High priority tasks (${highTasks.length}):<br>`;
+            highTasks.forEach(task => {
+              response += `• ${task['Building']}: ${task['Problem Type']}<br>`;
+            });
+          } else {
+            response = 'No high priority tasks.';
+          }
+        } else if (action === 'open') {
+          const openTasks = tasksData.filter(task => task.Status === 'Open');
+         
+          if (openTasks.length > 0) {
+            response = `🛠️ Open tasks (${openTasks.length}):<br>`;
+            openTasks.forEach(task => {
+              response += `• ${task['Building']}: ${task['Problem Type']}<br>`;
+            });
+          } else {
+            response = 'No open tasks.';
+          }
+        } else if (action === 'resolved') {
+          const resolvedTasks = tasksData.filter(task => task.Status === 'Resolved');
+         
+          if (resolvedTasks.length > 0) {
+            response = `✅ Resolved tasks (${resolvedTasks.length}):<br>`;
+            resolvedTasks.forEach(task => {
+              response += `• ${task['Building']}: ${task['Problem Type']}<br>`;
+            });
+          } else {
+            response = 'No resolved tasks.';
+          }
+        }
+       
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message';
+        messageDiv.innerHTML = response;
+        chatbotMessages.appendChild(messageDiv);
+        chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+      }, 800);
+    }
+
+    // Handle clear task action
+    function handleClearTask(e) {
+      const taskId = e.target.dataset.id;
+      const taskCard = document.querySelector(`.task-card[data-id="${taskId}"]`);
+      
+      if (taskCard) {
+        taskCard.style.transition = 'opacity 0.3s, transform 0.3s';
+        taskCard.style.opacity = '0';
+        taskCard.style.transform = 'translateX(20px)';
+        
+        setTimeout(() => {
+          taskCard.remove();
+          
+          // Show success message
+          const successMsg = document.createElement('div');
+          successMsg.className = 'message';
+          successMsg.textContent = '✅ Task cleared from display';
+          successMsg.style.position = 'fixed';
+          successMsg.style.bottom = '100px';
+          successMsg.style.left = '50%';
+          successMsg.style.transform = 'translateX(-50%)';
+          successMsg.style.backgroundColor = 'var(--primary)';
+          successMsg.style.color = 'white';
+          successMsg.style.padding = '10px 20px';
+          successMsg.style.borderRadius = '8px';
+          successMsg.style.zIndex = '1000';
+          document.body.appendChild(successMsg);
+          
+          setTimeout(() => {
+            successMsg.remove();
+          }, 3000);
+        }, 300);
+      }
+    }
+  </script>
+</body>
+</html>
